@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>VibeChat</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
+<script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+<!-- ======== SPLASH ANIMATION ======== -->
+<div id="SP">
+  <canvas id="spCanvas"></canvas>
+  <div class="sp-content">
+    <div class="sp-logo-container" id="spLogoWrap">
+      <div class="sp-rings">
+        <div class="sp-ring r1"></div>
+        <div class="sp-ring r2"></div>
+        <div class="sp-ring r3"></div>
+      </div>
+      <div class="sp-logo-glow"></div>
+      <img src="data:image/svg+xml,%3Csvg xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22 viewBox%3D%220 0 120 120%22%3E%3Crect width%3D%22120%22 height%3D%22120%22 rx%3D%2228%22 fill%3D%22%237C4DFF%22%2F%3E%3Ccircle cx%3D%2260%22 cy%3D%2248%22 r%3D%2220%22 fill%3D%22%2300E5FF%22 opacity%3D%22.85%22%2F%3E%3Ctext x%3D%2260%22 y%3D%2255%22 text-anchor%3D%22middle%22 fill%3D%22white%22 font-size%3D%2222%22 font-weight%3D%22bold%22 font-family%3D%22Arial%22%3EVC%3C%2Ftext%3E%3Cpath d%3D%22M28 88 Q60 108 92 88%22 stroke%3D%22white%22 stroke-width%3D%225%22 fill%3D%22none%22 stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E" class="sp-logo-img" id="spLogoImg" alt="VibeChat"/>
+      <div class="sp-sparkles" id="spSparkles"></div>
+    </div>
+    <div class="sp-brand" id="spBrand">
+      <div class="sp-brand-name">
+        <span class="sp-vibe" id="spVibe">Vibe</span><span class="sp-chat" id="spChat">Chat</span>
+      </div>
+      <div class="sp-tagline" id="spTagline">Connect · Vibe · Chat 💜</div>
+    </div>
+    <div class="sp-bottom" id="spBottom">
+      <div class="sp-loader-wrap">
+        <div class="sp-bar-track">
+          <div class="sp-bar-fill" id="spBar"></div>
+          <div class="sp-bar-glow" id="spBarGlow"></div>
+        </div>
+      </div>
+      <div class="sp-version">v2.0 · Secure &amp; Private</div>
+    </div>
+  </div>
+</div>
+<!-- LOGIN -->
+<div id="LG" style="display:none;">
+  <div class="lc">
+    <div class="lh">
+      <img src="data:image/svg+xml,%3Csvg xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22 viewBox%3D%220 0 120 120%22%3E%3Crect width%3D%22120%22 height%3D%22120%22 rx%3D%2228%22 fill%3D%22%237C4DFF%22%2F%3E%3Ccircle cx%3D%2260%22 cy%3D%2248%22 r%3D%2220%22 fill%3D%22%2300E5FF%22 opacity%3D%22.85%22%2F%3E%3Ctext x%3D%2260%22 y%3D%2255%22 text-anchor%3D%22middle%22 fill%3D%22white%22 font-size%3D%2222%22 font-weight%3D%22bold%22 font-family%3D%22Arial%22%3EVC%3C%2Ftext%3E%3Cpath d%3D%22M28 88 Q60 108 92 88%22 stroke%3D%22white%22 stroke-width%3D%225%22 fill%3D%22none%22 stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E" class="lh-logo" alt="VibeChat"/>
+      <h2><span class="vibe">Vibe</span><span class="chat">Chat</span></h2>
+      <p>Your Vibe, Your Space 💜</p>
+    </div>
+    <div class="tabs">
+      <button id="tbl" class="tab-btn on" onclick="authTab('l')">Login</button>
+      <button id="tbr" class="tab-btn"    onclick="authTab('r')">Register</button>
+    </div>
+    <div id="FL" class="form">
+      <div class="row"><i class="fa fa-envelope"></i><input type="email" id="lEm" placeholder="Email address"/></div>
+      <div class="row"><i class="fa fa-lock"></i><input type="password" id="lPw" placeholder="Password"/></div>
+      <button class="btn btn-g" onclick="doLogin()"><i class="fa fa-sign-in-alt"></i> Login</button>
+      <div class="or"><span>or</span></div>
+      <button class="btn btn-o" onclick="showMod('modOTP')"><i class="fa fa-envelope"></i> Login with Gmail OTP</button>
+    </div>
+    <div id="FR" class="form" style="display:none;">
+
+      <div class="row"><i class="fa fa-user"></i><input type="text" id="rNm" placeholder="Full Name"/></div>
+
+      <!-- Phone number — stored on the account, no SMS OTP (unreliable across carriers).
+           Email OTP below is the verification step for registration. -->
+      <div class="row">
+        <i class="fa fa-phone"></i>
+        <input type="tel" id="rPh" placeholder="10-digit Phone Number" maxlength="10"
+          oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,10)"/>
+      </div>
+
+      <!-- Email — OTP sent to inbox -->
+      <div class="row em-otp-row">
+        <i class="fa fa-envelope"></i>
+        <input type="email" id="rEm" placeholder="Email address" oninput="resetEmailOTP()"/>
+        <button class="inline-otp-btn" id="rEmBtn" onclick="sendEmailOTP()">Get OTP</button>
+      </div>
+      <div id="emailOtpStatus" style="display:none;" class="otp-status-bar">
+        <span id="emailOtpMsg" class="otp-msg"></span>
+        <span id="emailResendTimer" class="otp-timer"></span>
+      </div>
+      <div id="emailOtpRow" style="display:none;">
+        <p class="otp-hint">✉️ Check your email inbox for the OTP</p>
+        <div class="otp-boxes" id="emailOtpBoxes">
+          <input class="otp-box" maxlength="1" type="tel" oninput="otpBoxInput(this,'emailOtpBoxes')" onkeydown="otpBoxBack(event,this)" onpaste="otpPaste(event,this,'emailOtpBoxes')"/>
+          <input class="otp-box" maxlength="1" type="tel" oninput="otpBoxInput(this,'emailOtpBoxes')" onkeydown="otpBoxBack(event,this)"/>
+          <input class="otp-box" maxlength="1" type="tel" oninput="otpBoxInput(this,'emailOtpBoxes')" onkeydown="otpBoxBack(event,this)"/>
+          <input class="otp-box" maxlength="1" type="tel" oninput="otpBoxInput(this,'emailOtpBoxes')" onkeydown="otpBoxBack(event,this)"/>
+          <input class="otp-box" maxlength="1" type="tel" oninput="otpBoxInput(this,'emailOtpBoxes')" onkeydown="otpBoxBack(event,this)"/>
+          <input class="otp-box" maxlength="1" type="tel" oninput="otpBoxInput(this,'emailOtpBoxes',true)" onkeydown="otpBoxBack(event,this)"/>
+        </div>
+        <div id="emailVerifyResult" class="otp-result" style="margin-top:6px;"></div>
+      </div>
+
+      <div class="row"><i class="fa fa-lock"></i><input type="password" id="rPw" placeholder="Password (min 6)"/></div>
+      <button class="btn btn-g" id="regBtn" onclick="doRegister()"><i class="fa fa-user-plus"></i> Create Account</button>
+
+      <!-- Verification status summary -->
+      <div id="regVerifyStatus" class="reg-verify-status" style="display:none;">
+        <span id="rvsEmail"></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="AP" style="display:none;">
+  <div class="app">
+    <!-- SIDEBAR -->
+    <div class="sb">
+      <div class="sb-top2">
+        <img id="myAv" class="av-md" src="" alt="" onclick="switchTab('settings')"/>
+        <div class="sb-nm">
+          <span id="myNm"></span>
+          <span id="myBio2"></span>
+        </div>
+        <button class="ib" onclick="doLogout()" title="Logout"><i class="fa fa-sign-out-alt"></i></button>
+      </div>
+      <div class="nav-bar">
+        <button id="nv-chats"    class="nav-btn on" onclick="switchTab('chats')"><i class="fa fa-comment-dots"></i><span>Chats</span></button>
+        <button id="nv-status"   class="nav-btn"    onclick="switchTab('status')"><i class="fa fa-circle-dot"></i><span>Status</span></button>
+        <button id="nv-calls"    class="nav-btn"    onclick="switchTab('calls')"><i class="fa fa-phone"></i><span>Calls</span></button>
+        <button id="nv-ai"       class="nav-btn"    onclick="switchTab('ai')"><i class="fa fa-robot"></i><span>AI</span></button>
+        <button id="nv-settings" class="nav-btn"    onclick="switchTab('settings')"><i class="fa fa-gear"></i><span>More</span></button>
+      </div>
+      <div class="sb-hd">
+        <span id="secTitle">Chats</span>
+        <div class="sb-acts">
+          <button class="ib ib-v" onclick="openMakeGroup()" title="New Group"><i class="fa fa-users"></i></button>
+          <button class="ib ib-g" onclick="showMod('modAddCt')" title="Add Contact"><i class="fa fa-plus"></i></button>
+        </div>
+      </div>
+      <div class="sb-srch">
+        <i class="fa fa-search"></i>
+        <input type="text" id="searchBox" placeholder="Search..." oninput="filterCts(this.value)"/>
+      </div>
+      <div id="pinSec" style="display:none;">
+        <div class="sec-lbl"><i class="fa fa-thumbtack"></i> Pinned</div>
+        <div id="pinList"></div>
+      </div>
+      <div id="ctList" class="ct-list"></div>
+    </div>
+
+    <!-- MAIN -->
+    <div class="main" id="mainPanel">
+      <!-- CHATS -->
+      <div id="tp-chats" class="tab-pnl on">
+        <div id="chatHdr" class="ch-hdr" style="display:none;">
+          <!-- Back button (mobile only) -->
+          <button id="backBtn" onclick="closeChat()" style="display:none;background:none;border:none;color:#fff;font-size:20px;padding:4px 10px 4px 0;cursor:pointer;"><i class="fa fa-arrow-left"></i></button>
+          <img id="chatAv" class="av-sm" src="" alt="" onclick="onHdrClick()"/>
+          <div class="h-inf" onclick="onHdrClick()">
+            <span id="chatNm" class="h-nm"></span>
+            <span id="chatSub" class="h-sub">online</span>
+          </div>
+          <div class="h-btns">
+            <button class="ib" onclick="startCall('voice')" title="Phone Call"><i class="fa fa-phone"></i></button>
+            <button class="ib" onclick="startCall('video')" title="Video Call"><i class="fa fa-video"></i></button>
+            <button class="ib" onclick="shareLastMsgSMS()" title="Send SMS"><i class="fa fa-comment-sms"></i></button>
+            <button class="ib" onclick="openGallery()"><i class="fa fa-images"></i></button>
+            <button class="ib" onclick="toggleMsgSrch()"><i class="fa fa-search"></i></button>
+            <button class="ib" id="moreBtn" onclick="toggleChatMenu()"><i class="fa fa-ellipsis-v"></i></button>
+            <div id="chatMenu" class="drop" style="display:none;">
+              <button onclick="catchMeUp()"><i class="fa fa-forward"></i> Catch Me Up</button>
+              <button onclick="pinChat()"><i class="fa fa-thumbtack"></i> <span id="pinTxt">Pin Chat</span></button>
+              <button onclick="archiveChat()"><i class="fa fa-box-archive"></i> <span id="arcTxt">Archive</span></button>
+              <button onclick="openWall()"><i class="fa fa-image"></i> Wallpaper</button>
+              <button onclick="openGallery()"><i class="fa fa-images"></i> Gallery</button>
+              <button onclick="clearChat()"><i class="fa fa-trash"></i> Clear Chat</button>
+              <button onclick="exportChat()"><i class="fa fa-download"></i> Export Chat</button>
+              <button onclick="blockCt()"><i class="fa fa-ban"></i> Block</button>
+              <button onclick="reportCt()" style="color:#EF5350"><i class="fa fa-flag"></i> Report</button>
+            </div>
+          </div>
+        </div>
+        <div id="msgSrch" style="display:none;" class="msg-srch">
+          <i class="fa fa-search"></i>
+          <input type="text" id="msgSrchInp" placeholder="Search messages..." oninput="searchMsgs(this.value)"/>
+          <input type="date" id="msgSrchDate" onchange="searchByDate(this.value)"/>
+          <button class="ib" onclick="toggleMsgSrch()"><i class="fa fa-times"></i></button>
+        </div>
+        <div id="rplyBar" style="display:none;" class="rply-bar">
+          <div class="rply-line"></div>
+          <div class="rply-body">
+            <div id="rplyWho" class="rply-who"></div>
+            <div id="rplyPrev" class="rply-txt"></div>
+          </div>
+          <button class="ib" onclick="cancelReply()"><i class="fa fa-times"></i></button>
+        </div>
+        <div id="welcome" class="welcome">
+          <img src="data:image/svg+xml,%3Csvg xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22 viewBox%3D%220 0 120 120%22%3E%3Crect width%3D%22120%22 height%3D%22120%22 rx%3D%2228%22 fill%3D%22%237C4DFF%22%2F%3E%3Ccircle cx%3D%2260%22 cy%3D%2248%22 r%3D%2220%22 fill%3D%22%2300E5FF%22 opacity%3D%22.85%22%2F%3E%3Ctext x%3D%2260%22 y%3D%2255%22 text-anchor%3D%22middle%22 fill%3D%22white%22 font-size%3D%2222%22 font-weight%3D%22bold%22 font-family%3D%22Arial%22%3EVC%3C%2Ftext%3E%3Cpath d%3D%22M28 88 Q60 108 92 88%22 stroke%3D%22white%22 stroke-width%3D%225%22 fill%3D%22none%22 stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E" class="wl-logo" alt="VibeChat"/>
+          <h2><span class="vibe">Vibe</span><span class="chat">Chat</span></h2>
+          <p>Select a contact to start vibing ✨</p>
+        </div>
+        <div id="msgsArea" class="msgs" style="display:none;"></div>
+        <div id="inpBar" class="inp-bar" style="display:none;">
+          <div id="attPop" class="att-pop" style="display:none;">
+            <button onclick="pickFile('image')"><div class="att-ico" style="background:linear-gradient(135deg,#9C27B0,#E91E63)"><i class="fa fa-image"></i></div><span>Image</span></button>
+            <button onclick="pickFile('video')"><div class="att-ico" style="background:linear-gradient(135deg,#F44336,#FF5722)"><i class="fa fa-video"></i></div><span>Video</span></button>
+            <button onclick="pickFile('audio')"><div class="att-ico" style="background:linear-gradient(135deg,#FF9800,#FFC107)"><i class="fa fa-music"></i></div><span>Audio</span></button>
+            <button onclick="pickFile('document')"><div class="att-ico" style="background:linear-gradient(135deg,#2196F3,#03A9F4)"><i class="fa fa-file-alt"></i></div><span>Doc</span></button>
+            <button onclick="pickFile('folder')"><div class="att-ico" style="background:linear-gradient(135deg,#FFC107,#FF9800)"><i class="fa fa-folder"></i></div><span>Folder</span></button>
+            <button onclick="openCam()"><div class="att-ico" style="background:linear-gradient(135deg,#4CAF50,#8BC34A)"><i class="fa fa-camera"></i></div><span>Camera</span></button>
+            <button onclick="doShareLoc()"><div class="att-ico" style="background:linear-gradient(135deg,#F44336,#E91E63)"><i class="fa fa-location-dot"></i></div><span>Location</span></button>
+            <button onclick="doShareCt()"><div class="att-ico" style="background:linear-gradient(135deg,#00BCD4,#009688)"><i class="fa fa-address-card"></i></div><span>Contact</span></button>
+          </div>
+          <button class="ib" onclick="toggleAtt()"><i class="fa fa-paperclip"></i></button>
+          <button class="ib" onclick="openConceptAI()" title="Explain a concept with AI"><i class="fa fa-robot"></i></button>
+          <div class="em-wrap">
+            <button class="ib" onclick="toggleEm()"><i class="fa fa-face-smile"></i></button>
+            <div id="emBox" class="em-box" style="display:none;"></div>
+          </div>
+          <input type="text" id="msgInp" class="msg-inp" placeholder="Type a message..." oninput="onTyping()" onkeydown="if(event.key==='Enter')sendMsg()"/>
+          <button class="ib" id="voiceBtn" onmousedown="startRec()" onmouseup="stopRec()"><i class="fa fa-microphone"></i></button>
+          <button class="send-btn" onclick="sendMsg()"><i class="fa fa-paper-plane"></i></button>
+        </div>
+        <input type="file" id="fileInp"   style="display:none;" onchange="handleFile(event)"/>
+        <input type="file" id="folderInp" style="display:none;" webkitdirectory multiple onchange="handleFolder(event)"/>
+      </div>
+
+      <!-- STATUS -->
+      <div id="tp-status" class="tab-pnl" style="display:none;">
+        <div class="t-hdr"><h2><i class="fa fa-circle-dot"></i> Status</h2></div>
+        <div class="stat-grid">
+          <div>
+            <div class="col-lbl">My Status</div>
+            <div id="myStatList"></div>
+            <div class="add-stat">
+              <h4>✨ Post Status</h4>
+              <!-- Media type selector -->
+              <div class="stat-type-row" id="statTypeRow">
+                <button class="stat-type-btn on" id="stbText"  onclick="switchStatType('text')"><i class="fa fa-font"></i> Text</button>
+                <button class="stat-type-btn"    id="stbPhoto" onclick="switchStatType('photo')"><i class="fa fa-image"></i> Photo</button>
+                <button class="stat-type-btn"    id="stbVideo" onclick="switchStatType('video')"><i class="fa fa-video"></i> Video</button>
+              </div>
+              <!-- Text section -->
+              <div id="statTextSec">
+                <textarea id="statTxt" placeholder="What's your vibe? 💜" rows="3"></textarea>
+                <div class="opt-row"><span>Emoji:</span><div id="statEmojis"></div></div>
+                <div class="opt-row"><span>Color:</span><div id="statColors"></div></div>
+              </div>
+              <!-- Photo section -->
+              <div id="statPhotoSec" style="display:none;">
+                <div class="stat-media-drop" id="statPhotoDrop" onclick="document.getElementById('statPhotoInp').click()">
+                  <div id="statPhotoPreview"><i class="fa fa-cloud-arrow-up"></i><br/>Tap to pick image</div>
+                </div>
+                <input type="file" id="statPhotoInp" accept="image/*" style="display:none;" onchange="previewStatMedia(event,'photo')"/>
+                <textarea id="statPhotoCaption" placeholder="Add caption..." rows="2" style="margin-top:8px;"></textarea>
+              </div>
+              <!-- Video section -->
+              <div id="statVideoSec" style="display:none;">
+                <div class="stat-media-drop" id="statVideoDrop" onclick="document.getElementById('statVideoInp').click()">
+                  <div id="statVideoPreview"><i class="fa fa-cloud-arrow-up"></i><br/>Tap to pick video</div>
+                </div>
+                <input type="file" id="statVideoInp" accept="video/*" style="display:none;" onchange="previewStatMedia(event,'video')"/>
+                <textarea id="statVideoCaption" placeholder="Add caption..." rows="2" style="margin-top:8px;"></textarea>
+              </div>
+              <button class="btn btn-g" onclick="postStatus()"><i class="fa fa-paper-plane"></i> Share Status</button>
+            </div>
+          </div>
+          <div>
+            <div class="col-lbl">Recent Updates</div>
+            <div id="othStatList"></div>
+          </div>
+        </div>
+      </div>
+      <!-- Status viewer modal -->
+      <div id="modStatFull" class="modal" style="display:none;">
+        <div class="stat-full-box" id="statFullBox">
+          <div class="stat-full-progress"><div class="stat-full-bar" id="statFullBar"></div></div>
+          <button class="stat-full-close" onclick="hideMod('modStatFull')"><i class="fa fa-times"></i></button>
+          <div id="statFullContent"></div>
+          <div class="stat-full-footer" id="statFullFooter"></div>
+        </div>
+      </div>
+
+      <!-- CALLS -->
+      <div id="tp-calls" class="tab-pnl" style="display:none;">
+        <div class="t-hdr"><h2><i class="fa fa-phone"></i> Calls</h2></div>
+        <div id="callsList"></div>
+      </div>
+
+      <!-- AI -->
+      <div id="tp-ai" class="tab-pnl" style="display:none;">
+        <div class="ch-hdr ai-hdr">
+          <div class="ai-ico-w"><div class="ai-ico">🤖</div><div class="ai-ring"></div></div>
+          <div class="h-inf"><span class="h-nm">VibeChat AI</span><span class="h-sub">Generative AI · reads links · makes images</span></div>
+          <button class="ib" onclick="voiceAI()" id="voiceAIBtn"><i class="fa fa-microphone"></i></button>
+          <button class="ib" id="aiVoiceToggle" onclick="toggleAIVoice()" title="AI Voice"><i class="fa fa-volume-up"></i></button>
+        </div>
+        <!-- React-rendered chat thread + input (see script at bottom of page) -->
+        <div id="aiTabRoot"></div>
+      </div>
+
+      <!-- SETTINGS -->
+      <div id="tp-settings" class="tab-pnl" style="display:none;">
+        <div class="t-hdr"><h2><i class="fa fa-gear"></i> Settings</h2></div>
+        <div class="set-body">
+          <div class="sc">
+            <div class="sc-ttl"><i class="fa fa-user-circle"></i> Profile</div>
+            <div class="pf-edit">
+              <div class="av-wrap">
+                <img id="setAv" class="av-lg" src="" alt="" onclick="changeAv()"/>
+                <div class="av-cam" onclick="changeAv()"><i class="fa fa-camera"></i></div>
+              </div>
+              <div class="pf-grid">
+                <label>Name</label>  <input type="text" id="sNm"  class="sf"/>
+                <label>Bio</label>   <input type="text" id="sBio" class="sf" placeholder="Hey there!"/>
+                <label>Phone</label> <input type="text" id="sPh"  class="sf" readonly/>
+                <label>Email</label> <input type="text" id="sEm"  class="sf" readonly/>
+              </div>
+              <button class="btn btn-g" onclick="saveProfile()"><i class="fa fa-save"></i> Save</button>
+            </div>
+          </div>
+          <div class="sc">
+            <div class="sc-ttl"><i class="fa fa-palette"></i> Appearance</div>
+            <div class="tog-row"><span>🌗 Dark / Light Mode</span><label class="tog"><input type="checkbox" id="darkTog" checked onchange="toggleDark(this)"/><span class="tog-sl"></span></label></div>
+            <div class="tog-row" style="margin-top:10px"><span>🔠 Font Size</span>
+              <div class="fn-btns">
+                <button class="fn-btn" data-sz="s" style="font-size:11px" onclick="setFont('s',this)">A</button>
+                <button class="fn-btn on" data-sz="m" style="font-size:14px" onclick="setFont('m',this)">A</button>
+                <button class="fn-btn" data-sz="l" style="font-size:18px" onclick="setFont('l',this)">A</button>
+              </div>
+            </div>
+            <div class="tog-row" style="margin-top:12px"><span>🎨 Theme</span><div id="themeRow" style="display:flex;gap:8px;flex-wrap:wrap;"></div></div>
+          </div>
+          <div class="sc">
+            <div class="sc-ttl"><i class="fa fa-globe"></i> Language</div>
+            <div id="langGrid" class="lang-grid"></div>
+          </div>
+          <div class="sc">
+            <div class="sc-ttl"><i class="fa fa-bell"></i> Notifications</div>
+            <div class="tog-row"><span>Message Notifications</span><label class="tog"><input type="checkbox" checked/><span class="tog-sl"></span></label></div>
+            <div class="tog-row"><span>Call Notifications</span><label class="tog"><input type="checkbox" checked/><span class="tog-sl"></span></label></div>
+          </div>
+          <div class="sc">
+            <div class="sc-ttl"><i class="fa fa-shield-alt"></i> Privacy &amp; Safety</div>
+            <div class="tog-row"><span>Last Seen</span><label class="tog"><input type="checkbox" checked/><span class="tog-sl"></span></label></div>
+            <div class="tog-row"><span>Read Receipts</span><label class="tog"><input type="checkbox" checked/><span class="tog-sl"></span></label></div>
+            <div class="tog-row"><span>Profile Photo</span><select class="s-sel"><option>Everyone</option><option>Contacts Only</option><option>Nobody</option></select></div>
+          </div>
+          <div class="sc">
+            <div class="sc-ttl"><i class="fa fa-box-archive"></i> Archived Chats</div>
+            <div id="arcList"></div>
+            <p id="noArc" style="color:var(--t2);font-size:13px;">No archived chats.</p>
+          </div>
+          <button class="btn btn-r" onclick="doLogout()"><i class="fa fa-sign-out-alt"></i> Logout</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODALS -->
+<div id="modOTP" class="modal" style="display:none;"><div class="mbox">
+  <div class="m-ico">✉️</div><h3>Login with Gmail OTP</h3>
+  <div id="otpStep1">
+    <div class="row"><i class="fa fa-envelope"></i><input type="email" id="otpEm" placeholder="Your Gmail / email address"/></div>
+    <div id="otpSendStatus" class="otp-status-bar" style="display:none;">
+      <span id="otpSendMsg" class="otp-msg"></span>
+      <span id="otpResendTimer" class="otp-timer"></span>
+    </div>
+    <button class="btn btn-t" id="sendOtpBtn" onclick="sendLoginOTP()"><i class="fa fa-paper-plane"></i> Send OTP via Email</button>
+  </div>
+  <div id="otpStep2" style="display:none;">
+    <p class="otp-hint">Enter the 6-digit code sent to<br/><strong id="otpEmDisplay"></strong></p>
+    <div class="otp-boxes" id="emailLoginOtpBoxes">
+      <input class="otp-box" maxlength="1" type="tel" oninput="otpBoxInput(this,'emailLoginOtpBoxes')" onkeydown="otpBoxBack(event,this)" onpaste="otpPaste(event,this,'emailLoginOtpBoxes')"/>
+      <input class="otp-box" maxlength="1" type="tel" oninput="otpBoxInput(this,'emailLoginOtpBoxes')" onkeydown="otpBoxBack(event,this)"/>
+      <input class="otp-box" maxlength="1" type="tel" oninput="otpBoxInput(this,'emailLoginOtpBoxes')" onkeydown="otpBoxBack(event,this)"/>
+      <input class="otp-box" maxlength="1" type="tel" oninput="otpBoxInput(this,'emailLoginOtpBoxes')" onkeydown="otpBoxBack(event,this)"/>
+      <input class="otp-box" maxlength="1" type="tel" oninput="otpBoxInput(this,'emailLoginOtpBoxes')" onkeydown="otpBoxBack(event,this)"/>
+      <input class="otp-box" maxlength="1" type="tel" oninput="otpBoxInput(this,'emailLoginOtpBoxes',true,'emailLogin')" onkeydown="otpBoxBack(event,this)"/>
+    </div>
+    <div id="emailLoginOtpResult" class="otp-result"></div>
+    <button class="btn btn-gh" onclick="document.getElementById('otpStep1').style.display='block';document.getElementById('otpStep2').style.display='none';">← Change Email</button>
+  </div>
+  <button class="btn btn-gh" onclick="hideMod('modOTP')">Cancel</button>
+</div></div>
+
+<div id="modAddCt" class="modal" style="display:none;"><div class="mbox">
+  <div class="m-ico">👤</div><h3>Add Contact</h3>
+  <div class="row"><i class="fa fa-user"></i><input type="text" id="ctNm" placeholder="Name *"/></div>
+  <div class="row"><i class="fa fa-phone"></i><input type="tel" id="ctPh" placeholder="10-digit Phone *" maxlength="10" oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,10); lookupPhone(this.value)"/></div>
+  <!-- Live lookup result -->
+  <div id="phoneLookup" style="display:none;margin:0 0 12px;padding:12px 14px;border-radius:12px;border:1px solid rgba(0,229,255,.3);background:rgba(0,229,255,.07);cursor:pointer;" onclick="saveCt()">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <img id="lookupAv" src="" style="width:44px;height:44px;border-radius:50%;object-fit:cover;border:2px solid rgba(0,229,255,.4);" alt=""/>
+      <div style="flex:1;">
+        <div id="lookupNm" style="color:#fff;font-weight:700;font-size:15px;"></div>
+        <div style="color:#00E5FF;font-size:12px;">💜 Already on VibeChat!</div>
+      </div>
+      <div style="background:linear-gradient(135deg,#7C4DFF,#00E5FF);color:#fff;font-size:10px;font-weight:800;padding:4px 10px;border-radius:20px;white-space:nowrap;">✓ VibeChat</div>
+    </div>
+  </div>
+  <div id="phoneNotFound" style="display:none;margin:0 0 12px;padding:10px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);color:#888;font-size:12px;text-align:center;">
+    📵 Not on VibeChat yet — save to invite them
+  </div>
+  <button class="btn btn-g" onclick="saveCt()"><i class="fa fa-user-plus"></i> Save Contact & Chat</button>
+  <button class="btn btn-gh" onclick="hideMod('modAddCt')">Cancel</button>
+</div></div>
+
+<!-- React-powered AI concept-explainer modal mounts here (see script at bottom of page) -->
+<div id="aiExplainerRoot"></div>
+
+<div id="modMkGrp" class="modal" style="display:none;"><div class="mbox" style="max-width:460px;">
+  <div class="m-ico">👥</div><h3>Create Group</h3>
+  <div class="row"><i class="fa fa-users"></i><input type="text" id="gNm" placeholder="Group Name *"/></div>
+  <div class="row"><i class="fa fa-info-circle"></i><input type="text" id="gDesc" placeholder="Description"/></div>
+  <p style="font-size:13px;color:var(--t2);margin-bottom:8px;">Select Members:</p>
+  <div id="gMemList" class="m-lst"></div>
+  <button class="btn btn-g" onclick="makeGroup()">Create Group</button>
+  <button class="btn btn-gh" onclick="hideMod('modMkGrp')">Cancel</button>
+</div></div>
+
+<div id="modCall" class="modal" style="display:none;">
+  <div class="call-box" id="callBox">
+    <!-- Remote video (background) -->
+    <video id="remoteVid" autoplay playsinline style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000;display:none;"></video>
+    <!-- Overlay gradient -->
+    <div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.5) 0%,transparent 40%,transparent 60%,rgba(0,0,0,.7) 100%);z-index:1;"></div>
+    <!-- Local video (picture-in-picture) -->
+    <video id="localVid" autoplay muted playsinline style="position:absolute;top:16px;right:16px;width:90px;height:130px;object-fit:cover;border-radius:12px;border:2px solid rgba(255,255,255,.3);z-index:3;display:none;"></video>
+    <!-- Call info -->
+    <div style="position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;padding-top:60px;">
+      <div class="call-rings"><div class="cr r1"></div><div class="cr r2"></div><div class="cr r3"></div></div>
+      <div id="callAv" class="call-av"></div>
+      <div id="callNm" class="call-nm"></div>
+      <div id="callSt" class="call-st">Connecting...</div>
+      <div id="callTm" class="call-tm" style="display:none;">00:00</div>
+    </div>
+    <!-- Call controls -->
+    <div class="call-btns" style="position:absolute;bottom:40px;left:0;right:0;z-index:3;">
+      <button class="c-btn c-mx" id="muteBtn" onclick="toggleMute()" title="Mute"><i class="fa fa-microphone"></i></button>
+      <button class="c-btn c-end" onclick="endCall()" title="End Call"><i class="fa fa-phone-slash"></i></button>
+      <button class="c-btn c-sp" id="spkBtn" onclick="toggleSpeaker()" title="Speaker"><i class="fa fa-volume-up"></i></button>
+      <button class="c-btn c-cam" id="camBtn" onclick="toggleCamera()" title="Camera" style="display:none;"><i class="fa fa-video"></i></button>
+    </div>
+  </div>
+</div>
+
+<!-- Incoming call notification -->
+<div id="incomingCall" style="display:none;position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,#1a0a3a,#0d1428);border:1px solid rgba(124,77,255,.4);border-radius:20px;padding:16px 20px;z-index:99999;box-shadow:0 8px 32px rgba(0,0,0,.6);min-width:280px;text-align:center;">
+  <div id="inCallAv" style="width:56px;height:56px;border-radius:50%;background:#7C4DFF;margin:0 auto 8px;overflow:hidden;"></div>
+  <div id="inCallNm" style="color:#fff;font-size:16px;font-weight:700;margin-bottom:4px;"></div>
+  <div id="inCallType" style="color:#aaa;font-size:13px;margin-bottom:14px;"></div>
+  <div style="display:flex;gap:16px;justify-content:center;">
+    <button onclick="rejectIncoming()" style="width:52px;height:52px;border-radius:50%;background:#F44336;border:none;color:#fff;font-size:20px;cursor:pointer;"><i class="fa fa-phone-slash"></i></button>
+    <button onclick="acceptIncoming()" style="width:52px;height:52px;border-radius:50%;background:#4CAF50;border:none;color:#fff;font-size:24px;cursor:pointer;animation:callPulse 1s infinite;"><i class="fa fa-phone"></i></button>
+  </div>
+</div>
+
+<div id="modWall" class="modal" style="display:none;"><div class="mbox">
+  <div class="m-ico">🖼️</div><h3>Wallpaper</h3>
+  <div id="wallGrid" class="wall-grid"></div>
+  <button class="btn btn-o" onclick="document.getElementById('wallInp').click()">Upload Image</button>
+  <button class="btn btn-gh" onclick="hideMod('modWall')">Cancel</button>
+  <input type="file" id="wallInp" accept="image/*" style="display:none;" onchange="applyWallUp(event)"/>
+</div></div>
+
+<div id="modFwd" class="modal" style="display:none;"><div class="mbox">
+  <div class="m-ico">🔁</div><h3>Forward To</h3>
+  <div id="fwdList" class="m-lst"></div>
+  <button class="btn btn-gh" onclick="hideMod('modFwd')">Cancel</button>
+</div></div>
+
+<div id="modGal" class="modal" style="display:none;"><div class="mbox" style="max-width:580px;">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+    <h3 style="margin:0;">📸 Gallery</h3>
+    <button class="ib" onclick="hideMod('modGal')"><i class="fa fa-times"></i></button>
+  </div>
+  <div class="gal-tabs">
+    <button class="gal-tab on" onclick="showGal('photos',this)">Photos</button>
+    <button class="gal-tab"   onclick="showGal('videos',this)">Videos</button>
+    <button class="gal-tab"   onclick="showGal('files',this)">Files</button>
+    <button class="gal-tab"   onclick="showGal('links',this)">Links</button>
+  </div>
+  <div id="galCont" class="gal-cont"></div>
+</div></div>
+
+<div id="modReport" class="modal" style="display:none;"><div class="mbox">
+  <div class="m-ico">🚨</div><h3>Report User</h3>
+  <div id="reportOpts"></div>
+  <button class="btn btn-r" onclick="submitReport()">Submit Report</button>
+  <button class="btn btn-gh" onclick="hideMod('modReport')">Cancel</button>
+</div></div>
+
+<div id="modCatchUp" class="modal" style="display:none;"><div class="mbox">
+  <div class="m-ico">📝</div><h3>Catch Me Up</h3>
+  <div id="catchUpBody" style="color:var(--t1);font-size:14px;line-height:1.6;text-align:left;white-space:pre-wrap;min-height:40px;">
+    <div style="color:#00E5FF;text-align:center">🤖 Reading through messages…</div>
+  </div>
+  <button class="btn btn-gh" onclick="hideMod('modCatchUp')" style="margin-top:14px;">Close</button>
+</div></div>
+
+<div id="modTone" class="modal" style="display:none;"><div class="mbox">
+  <div class="m-ico">🧠</div><h3>This might land harsh</h3>
+  <p style="color:#999;font-size:13px;text-align:center;margin:-8px 0 14px;">
+    Your message sounds <b id="toneMoodLbl" style="color:#FFD54F;">aggressive</b>. Here's a softer version — up to you.
+  </p>
+  <div style="background:rgba(255,255,255,.05);border-radius:12px;padding:12px;margin-bottom:10px;">
+    <div style="font-size:11px;color:#999;margin-bottom:4px;">Your message</div>
+    <div id="toneOriginalTxt" style="color:var(--t1);font-size:14px;"></div>
+  </div>
+  <div style="background:rgba(0,229,255,.08);border:1px solid rgba(0,229,255,.25);border-radius:12px;padding:12px;margin-bottom:16px;">
+    <div style="font-size:11px;color:#00E5FF;margin-bottom:4px;">Suggested rewrite</div>
+    <div id="toneSuggestedTxt" style="color:var(--t1);font-size:14px;"></div>
+  </div>
+  <button class="btn btn-g" onclick="sendTonePolite()"><i class="fa fa-wand-magic-sparkles"></i> Send Softer Version</button>
+  <button class="btn btn-gh" onclick="sendToneOriginal()">Send As-Is Anyway</button>
+</div></div>
+
+<div id="modGrpInfo" class="modal" style="display:none;"><div class="mbox" style="max-width:460px;">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+    <h3 style="margin:0;">👥 Group Info</h3>
+    <button class="ib" onclick="hideMod('modGrpInfo')"><i class="fa fa-times"></i></button>
+  </div>
+  <div id="grpInfoBody"></div>
+</div></div>
+
+<div id="modStatView" class="modal" style="display:none;"><div class="mbox" style="padding:0;overflow:hidden;max-width:400px;">
+  <div id="statViewBody" style="min-height:280px;padding:40px;display:flex;flex-direction:column;align-items:center;justify-content:center;"></div>
+  <div style="padding:12px;text-align:center;background:var(--sb2);"><button class="btn btn-gh" onclick="hideMod('modStatView')">Close</button></div>
+</div></div>
+
+<div id="ctxMenu" class="ctx" style="display:none;"></div>
+<div id="toast" class="toast"></div>
+<input type="file" id="avInp" accept="image/*" style="display:none;" onchange="handleAvUp(event)"/>
+
+<script src="app.js"></script>
+
+<!-- ════════════════════════════════════════════════════════════
+     ALL of VibeChat's AI frontend logic lives in this ONE script
+     block — the shared backend request/status/badge helpers, the
+     🤖 quick-ask modal (AIPanel), and the full AI tab (AITab) all
+     in one file (talks to the Python backend, ai_generative.py,
+     at localhost:5001 — run start.py to launch it automatically
+     alongside this page).
+     ════════════════════════════════════════════════════════════ -->
+<script type="text/babel">
+const { useState, useEffect } = React;
+
+// ── Shared backend request logic — the ONE place that calls
+// ai_generative.py. Used by both AIPanel (the 🤖 quick-ask modal)
+// and AITab (the full AI nav tab) below. ──
+const AI_CHAT_URL = 'http://localhost:5001/chat';
+
+const UNREACHABLE_MSG =
+  "Can't reach the AI server — is ai_generative.py running? (run start.py to launch it)";
+
+// Returns the parsed response body on success:
+//   { type: 'text',  reply, grounded, source?, cached? }
+//   { type: 'image', image_data, caption }
+// Throws an Error with a friendly message on any failure.
+async function askAI(message) {
+  let res;
+  try {
+    res = await fetch(AI_CHAT_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message }),
+    });
+  } catch (networkErr) {
+    throw new Error(UNREACHABLE_MSG);
+  }
+  let data;
+  try {
+    data = await res.json();
+  } catch (parseErr) {
+    throw new Error('The AI server sent back something unexpected — try again.');
+  }
+  if (!res.ok || data.error) {
+    throw new Error(data.error || 'The AI server hit an error — try again.');
+  }
+  return data;
+}
+
+// ── Staged "thinking" status. The backend really does search first,
+// then generate — this mirrors those two real phases rather than
+// faking arbitrary progress. If the reply comes back before a later
+// stage's timer fires, that stage is simply never shown. ──
+const THINKING_STAGES = [
+  '🔍 Searching the web…',
+  '📖 Reading the results…',
+  '✍️ Writing your answer…',
+];
+const STAGE_INTERVAL_MS = 1600;
+
+function useThinkingStage(active) {
+  const [stage, setStage] = React.useState(0);
+  React.useEffect(() => {
+    if (!active) {
+      setStage(0);
+      return;
+    }
+    const timers = THINKING_STAGES.slice(1).map((_, i) =>
+      setTimeout(() => setStage(i + 1), STAGE_INTERVAL_MS * (i + 1))
+    );
+    return () => timers.forEach(clearTimeout);
+  }, [active]);
+  return THINKING_STAGES[stage];
+}
+
+// ── Honest grounding badge. Only ever reflects what the backend
+// actually reported — never implies a search happened if it didn't.
+// Also shows when an answer was served instantly from the local
+// answer cache instead of calling the AI again. ──
+function GroundingBadge({ grounded, source, cached }) {
+  return (
+    <span style={{ display: 'inline-flex', gap: 6, flexWrap: 'wrap' }}>
+      {cached && (
+        <span className="ai-grounding-badge ai-grounding-cached">
+          <i className="fa fa-bolt"></i> Instant (seen this before)
+        </span>
+      )}
+      {grounded ? (
+        <span className="ai-grounding-badge ai-grounding-on">
+          <i className="fa fa-globe"></i> {source ? `Grounded via ${source}` : 'Grounded with live search'}
+        </span>
+      ) : (
+        <span className="ai-grounding-badge ai-grounding-off">
+          <i className="fa fa-brain"></i> From AI knowledge
+        </span>
+      )}
+    </span>
+  );
+}
+
+const SUGGESTIONS = ['Explain Java', 'Explain recursion', 'Draw a sunset over mountains'];
+
+// ── AIPanel: the 🤖 quick-ask modal, opened via window.openConceptAI()
+// (wired to the robot icon in the chat input bar). Answer gets sent
+// as a real message into the currently open chat. ──
+function AIPanel() {
+  const [open, setOpen] = React.useState(false);
+  const [message, setMessage] = React.useState('');
+  const [loading, setLoading] = React.useState(false);
+  const [error, setError] = React.useState('');
+  const inputRef = React.useRef(null);
+  const thinkingText = useThinkingStage(loading);
+
+  React.useEffect(() => {
+    window.openConceptAI = () => {
+      if (!window.CHAT) {
+        window.toast('Open a chat first!');
+        return;
+      }
+      setMessage('');
+      setError('');
+      setOpen(true);
+    };
+  }, []);
+
+  React.useEffect(() => {
+    if (open) setTimeout(() => inputRef.current && inputRef.current.focus(), 60);
+  }, [open]);
+
+  function sendToChat(msgFields) {
+    const CHAT = window.CHAT,
+      ME = window.ME;
+    const key = CHAT.isGroup ? window.cKey('group', CHAT.id) : window.cKey(ME.email, CHAT.email);
+    const msg = Object.assign(
+      {
+        id: Date.now() + Math.random(),
+        from: ME.email,
+        to: CHAT.isGroup ? CHAT.id : CHAT.email,
+        ts: Date.now(),
+        seen: false,
+        ai: true,
+      },
+      msgFields
+    );
+    window.saveM(key, msg); // local + BroadcastChannel (other tabs, same device)
+    window.fbSend(key, msg); // Firebase (other device)
+    window.renderMsgs();
+    window.renderCts();
+  }
+
+  async function send(prefill) {
+    const trimmed = (prefill !== undefined ? prefill : message).trim();
+    if (!trimmed || loading) return;
+    setLoading(true);
+    setError('');
+    try {
+      const data = await askAI(trimmed);
+      if (data.type === 'image') {
+        sendToChat({ text: data.caption || 'AI image', type: 'image', data: data.image_data });
+        window.toast('AI image sent ✅');
+      } else {
+        sendToChat({
+          text: '🤖 ' + data.reply,
+          type: 'text',
+          aiGrounded: !!data.grounded,
+          aiSource: data.source || null,
+          aiCached: !!data.cached,
+        });
+        window.toast(data.cached ? '⚡ Instant — already knew this one!' : (data.grounded ? `🔍 Sent — grounded via ${data.source}` : 'Sent ✅'));
+      }
+      setOpen(false);
+      setMessage('');
+    } catch (err) {
+      setError(err.message || UNREACHABLE_MSG);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  if (!open) return null;
+
+  return (
+    <div
+      className="modal ai-explainer-overlay"
+      style={{ display: 'flex' }}
+      onClick={(e) => {
+        if (e.target === e.currentTarget && !loading) setOpen(false);
+      }}
+    >
+      <div className="mbox ai-explainer-box">
+        <div className="m-ico ai-explainer-ico">
+          <span className="ai-explainer-ico-ring"></span>
+          🤖
+        </div>
+        <h3>Ask VibeChat AI</h3>
+        <p className="ai-explainer-sub">
+          Ask anything, paste a link to have it read &amp; explained, or ask for an
+          image — the answer gets sent straight into this chat.
+        </p>
+
+        {!loading && !message && (
+          <div className="ai-suggestions">
+            {SUGGESTIONS.map((s) => (
+              <button key={s} type="button" className="ai-chip" onClick={() => setMessage(s)}>
+                {s}
+              </button>
+            ))}
+          </div>
+        )}
+
+        <div className="row ai-explainer-row">
+          <i className="fa fa-comment-dots"></i>
+          <input
+            ref={inputRef}
+            type="text"
+            value={message}
+            disabled={loading}
+            onChange={(e) => setMessage(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') send();
+            }}
+            placeholder="e.g. 'explain java', a link, or 'draw a sunset'..."
+          />
+        </div>
+
+        {loading && (
+          <div className="ai-thinking">
+            <span className="td"></span>
+            <span className="td"></span>
+            <span className="td"></span>
+            <span className="ai-thinking-text">{thinkingText}</span>
+          </div>
+        )}
+        {error && <div className="ai-error">{error}</div>}
+
+        <button className="btn btn-g" disabled={loading || !message.trim()} onClick={() => send()}>
+          <i className="fa fa-paper-plane"></i> {loading ? 'Working…' : 'Ask & Send'}
+        </button>
+        <button className="btn btn-gh" disabled={loading} onClick={() => setOpen(false)}>
+          Cancel
+        </button>
+      </div>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('aiExplainerRoot')).render(<AIPanel />);
+
+
+// ────────────────────────────────────────────────────────────
+// VibeChat AI tab (the full "AI" nav tab) — private assistant
+// chat, NOT sent to other users. Handles quick commands locally
+// (send/call/open/status), and falls through to askAI() (shared
+// with AIPanel above, same file) for everything else: general
+// Q&A, reading a pasted link, or generating an image.
+// ────────────────────────────────────────────────────────────
+function AITab() {
+  const [messages, setMessages] = useState([
+    { id: 1, me: false, text: "Hi! I'm VibeChat AI 🤖\n\nCommands:\n• send [msg] to [name]\n• call [name]\n• video call [name]\n• open [name]\n• show status\n\nOr ask me anything, paste a link, or say \"draw a sunset\"!" }
+  ]);
+  const [input, setInput] = useState('');
+  const [loading, setLoading] = useState(false);
+  const scrollRef = React.useRef(null);
+  const thinkingText = useThinkingStage(loading);
+
+  useEffect(() => {
+    if (scrollRef.current) scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
+  }, [messages, loading]);
+
+  // Lets voiceAI() in app.js feed transcribed speech into this tab.
+  useEffect(() => {
+    window.aiTabVoiceInput = (text) => { addMsg(true, '🎤 ' + text); handleSend(text); };
+  });
+
+  function addMsg(me, text, image, grounding) {
+    setMessages((prev) => [...prev, { id: Date.now() + Math.random(), me, text, image, grounding }]);
+  }
+
+  // Quick local commands that control the app itself — these can't
+  // be answered by a generic AI backend, so they're handled here
+  // directly against the app's real state (window.ME, window.CHAT...).
+  function tryLocalCommand(cmd) {
+    const low = cmd.toLowerCase();
+    const cts = window.myCts ? window.myCts() : [];
+
+    let m = low.match(/send\s+(.+?)\s+to\s+(.+)/i);
+    if (m) {
+      const msgText = m[1].trim(), targetName = m[2].trim().toLowerCase();
+      const ct = window.findCtByNm(targetName);
+      if (ct) {
+        const key = window.cKey(window.ME.email, ct.email);
+        const msg = { id: Date.now() + Math.random(), from: window.ME.email, to: ct.email, text: msgText, type: 'text', ts: Date.now(), seen: false, ai: true };
+        window.saveM(key, msg);
+        window.renderCts();
+        return '✅ Message sent to ' + ct.name + '!\n"' + msgText + '"';
+      }
+      return '❌ Contact "' + m[2].trim() + '" not found.\nAvailable: ' + cts.map((c) => c.name).join(', ');
+    }
+
+    m = low.match(/video\s+(?:call\s+)?(.+)/i);
+    if (m) {
+      const ct = window.findCtByNm(m[1].trim());
+      if (ct) { window.CHAT = ct; setTimeout(() => window.startCall('video'), 500); return '📹 Video calling ' + ct.name + '...'; }
+      return '❌ Contact not found.';
+    }
+
+    m = low.match(/(?:voice\s+)?call\s+(.+)/i);
+    if (m) {
+      const ct = window.findCtByNm(m[1].trim());
+      if (ct) { window.CHAT = ct; setTimeout(() => window.startCall('voice'), 500); return '📞 Calling ' + ct.name + '...'; }
+      return '❌ Contact not found.';
+    }
+
+    m = low.match(/open\s+(?:chat\s+)?(?:with\s+)?(.+)/i);
+    if (m) {
+      const ct = window.findCtByNm(m[1].trim());
+      if (ct) { setTimeout(() => window.openChat(ct), 500); return '💬 Opening chat with ' + ct.name + '...'; }
+      return '❌ Not found.';
+    }
+
+    if (low.indexOf('status') >= 0) {
+      setTimeout(() => window.switchTab('status'), 500);
+      return '📊 Opening Status...';
+    }
+
+    return null; // not a recognized local command — fall through to the AI backend
+  }
+
+  async function handleSend(text) {
+    const trimmed = (text !== undefined ? text : input).trim();
+    if (!trimmed) return;
+    if (text === undefined) addMsg(true, trimmed);
+    setInput('');
+
+    const localReply = tryLocalCommand(trimmed);
+    if (localReply) {
+      addMsg(false, localReply);
+      if (window.speak) window.speak(localReply.replace(/[^\x00-\x7F]/g, ''));
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const data = await askAI(trimmed);
+      if (data.type === 'image') {
+        addMsg(false, data.caption || 'Here you go!', data.image_data);
+      } else {
+        addMsg(false, data.reply, null, { grounded: !!data.grounded, source: data.source, cached: !!data.cached });
+        if (window.speak) window.speak(data.reply.substring(0, 200));
+      }
+    } catch (err) {
+      addMsg(false, "⚡ " + (err.message || "Can't reach the AI server") + "\n\nCommands that always work:\n• send [msg] to [name]\n• call [name]\n• video call [name]\n• open [name]\n• show status");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return (
+    <React.Fragment>
+      <div className="msgs ai-msgs" ref={scrollRef}>
+        {messages.map((m) => (
+          <div key={m.id} className={'msg-row ' + (m.me ? 'sent' : 'recv')}>
+            <div className={'bub ' + (m.me ? 'sent' : 'recv ai-b')}>
+              {!m.me && <span className="ai-lbl">🤖 VibeChat AI</span>}
+              {m.image && (
+                <img src={m.image} alt={m.text || 'AI image'} style={{ maxWidth: '100%', borderRadius: 12, marginBottom: 6, display: 'block' }} />
+              )}
+              <span style={{ whiteSpace: 'pre-wrap' }}>{m.text}</span>
+              {m.grounding && (
+                <div style={{ marginTop: 6 }}>
+                  <GroundingBadge grounded={m.grounding.grounded} source={m.grounding.source} cached={m.grounding.cached} />
+                </div>
+              )}
+            </div>
+          </div>
+        ))}
+        {loading && (
+          <div className="typing-bar">
+            <span className="td"></span><span className="td"></span><span className="td"></span>
+            <span style={{ marginLeft: 6, color: 'var(--t2)' }}>{thinkingText}</span>
+          </div>
+        )}
+      </div>
+      <div className="inp-bar">
+        <button className="ib" onClick={() => window.voiceAI && window.voiceAI()}><i className="fa fa-microphone"></i></button>
+        <input
+          type="text"
+          className="msg-inp"
+          placeholder="Ask AI, paste a link, or say 'draw a sunset'..."
+          value={input}
+          onChange={(e) => setInput(e.target.value)}
+          onKeyDown={(e) => { if (e.key === 'Enter') handleSend(); }}
+        />
+        <button className="send-btn" onClick={() => handleSend()}><i className="fa fa-paper-plane"></i></button>
+      </div>
+    </React.Fragment>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('aiTabRoot')).render(<AITab />);
+</script>
+</body>
+</html>

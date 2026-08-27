@@ -1,0 +1,38 @@
+<!--
+  PASTE THIS into EmailJS dashboard → Email Templates → your template
+  → Content tab (switch to "Code" view if it opens a visual editor).
+
+  Variable names below MUST match what app.js sends:
+    {{to_name}}   — recipient's name
+    {{otp_code}}  — the 6-digit OTP
+    {{to_email}}  — recipient's email (also used in Settings → "To Email")
+-->
+<div style="font-family:Arial,Helvetica,sans-serif;max-width:480px;margin:0 auto;background:#0f1115;color:#e8e8e8;border-radius:12px;overflow:hidden;">
+
+  <div style="background:linear-gradient(135deg,#6a5cff,#00e5ff);padding:24px;text-align:center;">
+    <h1 style="margin:0;font-size:22px;color:#fff;letter-spacing:1px;">VibeChat</h1>
+  </div>
+
+  <div style="padding:28px 24px;">
+    <p style="font-size:15px;margin:0 0 12px;">Hi {{to_name}},</p>
+    <p style="font-size:14px;color:#bbb;margin:0 0 20px;">
+      Use the code below to verify your account. This code expires in 5 minutes.
+    </p>
+
+    <div style="background:#1a1d24;border:1px solid #2e323b;border-radius:10px;padding:20px;text-align:center;margin:0 0 20px;">
+      <span style="font-size:34px;font-weight:bold;letter-spacing:10px;color:#00e5ff;font-family:monospace;">
+        {{otp_code}}
+      </span>
+    </div>
+
+    <p style="font-size:12px;color:#777;margin:0;">
+      If you didn't request this code, you can safely ignore this email.
+      Never share this code with anyone.
+    </p>
+  </div>
+
+  <div style="padding:14px 24px;background:#0a0b0e;text-align:center;">
+    <span style="font-size:11px;color:#555;">Sent to {{to_email}} · VibeChat</span>
+  </div>
+
+</div>
